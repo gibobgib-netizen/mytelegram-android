@@ -39,6 +39,20 @@ jobs:
           sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
           yes | sdkmanager --licenses
 
+      - name: Limit native build to this phone's architecture
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("TMessagesProj_App/build.gradle")
+          text = path.read_text()
+          old = 'abiFilters "armeabi-v7a", "arm64-v8a", "x86", "x86_64"'
+          new = 'abiFilters "arm64-v8a"'
+          if old not in text:
+              raise SystemExit("Expected ABI filter declaration was not found")
+          path.write_text(text.replace(old, new))
+          print("Building arm64-v8a only")
+          PY
+
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
 
